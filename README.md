@@ -6,7 +6,7 @@ Jednostavna tražilica hrvatskih riječi. Služi za pronalaženje riječi prema:
 - **početnom slovu**,
 - **slovima koja riječ mora sadržavati** (npr. mora imati "r").
 
-Svi filteri su neobavezni i mogu se kombinirati. Kvačica omogućuje da se lj, nj i dž broje kao jedno slovo.
+Svi filteri su neobavezni i mogu se kombinirati. Kvačica omogućuje da se lj, nj i dž broje kao jedno slovo. Logopedsko pomagalo za pronalazak riječi za korištenje u terapirapijama s dijecom.
 
 ## Baza riječi
 
