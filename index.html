@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dorina školica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: zelena naslovna traka, ispod nje uska kolumna s karticom filtera i rezultatima kao čipovi. */
+:root {
+  --bg: #f3faf1;
+  --surface: #ffffff;
+  --ink: #1d2a1b;
+  --muted: #5a6b57;
+  --orange: #DA8428;
+  --orange-soft: #fbe8d2;
+  --on-orange: #1d1405;
+  --green: #84D67E;
+  --on-green: #12200f;
+  --line: #cfe4cb;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131a12;
+    --surface: #1b251a;
+    --ink: #e9f2e7;
+    --muted: #9fb09b;
+    --orange-soft: #4a3418;
+    --line: #2e3d2c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131a12;
+  --surface: #1b251a;
+  --ink: #e9f2e7;
+  --muted: #9fb09b;
+  --orange-soft: #4a3418;
+  --line: #2e3d2c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.band { background: var(--green); color: var(--on-green); border-bottom: 4px solid var(--orange); }
+.band .in { max-width: 760px; margin: 0 auto; padding: 28px 16px 24px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 56px; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 7vw, 44px);
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+.sub { margin: 0; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+}
+.field { display: grid; gap: 8px; }
+.field > label, .field > .lbl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+}
+.hint { color: var(--muted); font-size: 14px; margin: 0; }
+select, input[type="text"] {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  max-width: 320px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 1px;
+}
+.check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 600; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--orange); flex: none; }
+.slots { display: flex; flex-wrap: wrap; gap: 6px; }
+input.slot {
+  width: 46px; height: 52px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  text-transform: uppercase;
+  padding: 0;
+  border-radius: 10px;
+}
+input.slot.filled { border-color: var(--orange); background: var(--orange-soft); }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 9px 16px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--orange); }
+button.primary { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
+.result-head { margin: 28px 0 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.count { font-family: var(--font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.words li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 18px;
+}
+.words mark { background: var(--green); color: var(--on-green); border-radius: 3px; padding: 0 1px; font-weight: 600; }
+.more { margin-top: 16px; }
+.empty { color: var(--muted); padding: 16px 0; }
+footer { margin-top: 36px; color: var(--muted); font-size: 14px; }
+@media (max-width: 420px) { input.slot { width: 38px; height: 48px; } }
+@media (prefers-reduced-motion: no-preference) { button, select, input { transition: border-color .15s, background-color .15s; } }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <h1>Dorina školica</h1>
+    <p class="sub">Pronađi hrvatsku riječ prema duljini, prvom slovu i slovima koja sadrži. Svi filteri su neobavezni.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" aria-label="Filteri">
+    <div class="field">
+      <label for="len">Duljina riječi</label>
+      <select id="len"></select>
+      <div id="slotsBox" hidden>
+        <p class="hint" style="margin-bottom:8px">Neobavezno: upiši slovo na točno određeno mjesto. Za lj, nj i dž upiši oba znaka u istu kućicu (kad je kvačica ispod uključena).</p>
+        <div class="slots" id="slots" role="group" aria-label="Slova na određenim mjestima"></div>
+      </div>
+      <label class="check" for="dig">
+        <input type="checkbox" id="dig">
+        <span>lj, nj i dž broji kao jedno slovo
+          <span class="hint" style="display:block;font-weight:400">Tako „ljeto“ ima 4 slova umjesto 5. Riječi u kojima su n i j zasebna slova (npr. „injekcija“) tada se krivo broje.</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="start">Počinje slovom</label>
+      <input id="start" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="3" placeholder="bilo koje">
+    </div>
+
+    <div class="field">
+      <label for="has">Sadrži slovo</label>
+      <input id="has" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12" placeholder="npr. r">
+      <p class="hint">Možeš upisati i više slova, riječ mora sadržavati sva.</p>
+    </div>
+
+    <div class="actions">
+      <span class="hint" id="status">Učitavam riječi…</span>
+      <button type="button" id="reset">Očisti filtere</button>
+    </div>
+  </section>
+
+  <div class="result-head">
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <ul class="words" id="list"></ul>
+  <div class="more"><button type="button" class="primary" id="more" hidden>Prikaži još</button></div>
+
+  <footer>
+    Baza ima oko 292 000 oblika riječi (osnovni oblici, padeži, glagolski oblici) iz hrvatskog Hunspell pravopisnog rječnika, bez vlastitih imena.
+  </footer>
+</main>
+
+<script>
+(function () {
+  var PAGE = 300;
+  var MAXLEN = 20;
+  var words = [];
+  var alt = null;          // riječi u kojima su lj, nj, dž zamijenjeni jednim znakom
+  var digraphOn = false;
+  var shown = 0;
+  var matches = [];
+  var f = { len: 0, start: '', has: [], pins: [] };
+
+  // lj, nj, dž su u načinu "jedno slovo" interno jedan znak, a pri prikazu se vraćaju
+  var DIG = { 'lj': 'ǉ', 'nj': 'ǌ', 'dž': 'ǆ' };
+  var REV = { 'ǉ': 'lj', 'ǌ': 'nj', 'ǆ': 'dž' };
+  var DIG_RE = /lj|nj|dž/g;
+  function enc(s) { return digraphOn ? s.replace(DIG_RE, function (m) { return DIG[m]; }) : s; }
+  function dec(c) { return REV[c] || c; }
+
+  var $len = document.getElementById('len');
+  var $dig = document.getElementById('dig');
+  var $slotsBox = document.getElementById('slotsBox');
+  var $slots = document.getElementById('slots');
+  var $start = document.getElementById('start');
+  var $has = document.getElementById('has');
+  var $count = document.getElementById('count');
+  var $list = document.getElementById('list');
+  var $more = document.getElementById('more');
+  var $status = document.getElementById('status');
+  var $reset = document.getElementById('reset');
+
+  var LETTER = /[a-zčćđšž]/;
+  function clean(s) {
+    s = (s || '').toLocaleLowerCase('hr');
+    var out = '';
+    for (var i = 0; i < s.length; i++) if (LETTER.test(s[i])) out += s[i];
+    return out;
+  }
+  function fmt(n) { return n.toLocaleString('hr-HR'); }
+
+  var o = document.createElement('option');
+  o.value = '0'; o.textContent = 'Bilo koja duljina';
+  $len.appendChild(o);
+  for (var n = 2; n <= MAXLEN; n++) {
+    o = document.createElement('option');
+    o.value = String(n); o.textContent = n + ' slova';
+    $len.appendChild(o);
+  }
+
+  function buildSlots(n) {
+    var old = [].map.call($slots.querySelectorAll('input'), function (i) { return i.value; });
+    $slots.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'slot';
+      inp.maxLength = 2;
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.id = 'slot' + i;
+      inp.setAttribute('aria-label', (i + 1) + '. slovo');
+      inp.dataset.i = i;
+      if (old[i]) { inp.value = old[i]; inp.classList.add('filled'); }
+      $slots.appendChild(inp);
+    }
+  }
+
+  // Upisuje tekst u kućicu i, ako treba, prelijeva višak u sljedeće kućice.
+  function setSlot(i, raw) {
+    var t = document.getElementById('slot' + i);
+    if (!t) return;
+    raw = clean(raw);
+    var first = raw, rest = '';
+    if (!digraphOn) {
+      first = raw.slice(-1);
+    } else if (raw.length >= 2) {
+      if (DIG[raw.slice(0, 2)]) { first = raw.slice(0, 2); rest = raw.slice(2); }
+      else { first = raw[0]; rest = raw.slice(1); }
+    }
+    t.value = first;
+    t.classList.toggle('filled', !!first);
+    var pending = digraphOn && first.length === 1 && 'lnd'.indexOf(first) >= 0;
+    if (rest) setSlot(i + 1, rest);
+    else if (pending) t.focus();
+    else if (first) {
+      var nxt = document.getElementById('slot' + (i + 1));
+      if (nxt) nxt.focus();
+    }
+  }
+
+  $slots.addEventListener('input', function (e) {
+    var t = e.target;
+    setSlot(+t.dataset.i, t.value);
+    apply();
+  });
+  $slots.addEventListener('keydown', function (e) {
+    var t = e.target, i = +t.dataset.i;
+    if (e.key === 'Backspace' && !t.value) {
+      var prev = document.getElementById('slot' + (i - 1));
+      if (prev) { prev.focus(); prev.select(); }
+    } else if (e.key === 'ArrowLeft') {
+      var p = document.getElementById('slot' + (i - 1)); if (p) p.focus();
+    } else if (e.key === 'ArrowRight') {
+      var q = document.getElementById('slot' + (i + 1)); if (q) q.focus();
+    }
+  });
+  $slots.addEventListener('focusin', function (e) { if (e.target.select) e.target.select(); });
+
+  $len.addEventListener('change', function () {
+    var n = +$len.value;
+    if (n) { buildSlots(n); $slotsBox.hidden = false; }
+    else { $slots.innerHTML = ''; $slotsBox.hidden = true; }
+    apply();
+  });
+  $dig.addEventListener('change', function () {
+    digraphOn = $dig.checked;
+    if (digraphOn && !alt) alt = words.map(function (w) { return w.replace(DIG_RE, function (m) { return DIG[m]; }); });
+    // Dvoslovne kućice vrijede samo dok je opcija uključena
+    [].forEach.call($slots.querySelectorAll('input'), function (inp) {
+      if (inp.value.length > 1) { inp.value = ''; inp.classList.remove('filled'); }
+    });
+    apply();
+  });
+  $start.addEventListener('input', apply);
+  $has.addEventListener('input', apply);
+  $reset.addEventListener('click', function () {
+    $len.value = '0'; $slots.innerHTML = ''; $slotsBox.hidden = true;
+    $start.value = ''; $has.value = '';
+    apply();
+  });
+  $more.addEventListener('click', renderMore);
+
+  function readFilters() {
+    f.len = +$len.value;
+    f.start = enc(clean($start.value));
+    var h = enc(clean($has.value)), seen = {}, arr = [];
+    for (var i = 0; i < h.length; i++) if (!seen[h[i]]) { seen[h[i]] = 1; arr.push(h[i]); }
+    f.has = arr;
+    f.pins = [];
+    [].forEach.call($slots.querySelectorAll('input'), function (inp, i) {
+      if (inp.value) f.pins.push([i, enc(inp.value)]);
+    });
+  }
+
+  function apply() {
+    if (!words.length) return;
+    readFilters();
+    var src = digraphOn ? alt : words;
+    var out = [];
+    var L = f.len, S = f.start, H = f.has, P = f.pins;
+    var sl = S.length, hl = H.length, pl = P.length;
+    for (var k = 0; k < src.length; k++) {
+      var w = src[k];
+      if (L && w.length !== L) continue;
+      if (sl && w.lastIndexOf(S, 0) !== 0) continue;
+      var ok = true, j;
+      for (j = 0; j < pl; j++) if (w[P[j][0]] !== P[j][1]) { ok = false; break; }
+      if (!ok) continue;
+      for (j = 0; j < hl; j++) if (w.indexOf(H[j]) < 0) { ok = false; break; }
+      if (!ok) continue;
+      out.push(w);
+    }
+    matches = out;
+    shown = 0;
+    $list.innerHTML = '';
+    var anyFilter = L || sl || hl || pl;
+    $count.textContent = out.length
+      ? (anyFilter ? 'Pronađeno: ' : 'Sve riječi: ') + fmt(out.length)
+      : 'Nema rezultata';
+    if (!out.length) {
+      var d = document.createElement('li');
+      d.className = 'empty';
+      d.style.border = '0'; d.style.background = 'none';
+      d.textContent = 'Nijedna riječ ne odgovara ovim filterima. Probaj ukloniti neko slovo ili promijeniti duljinu.';
+      $list.appendChild(d);
+    }
+    renderMore();
+  }
+
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  function highlight(w) {
+    var mark = new Array(w.length);
+    var i, j;
+    for (i = 0; i < f.start.length; i++) mark[i] = true;
+    f.pins.forEach(function (p) { mark[p[0]] = true; });
+    f.has.forEach(function (ch) {
+      for (i = 0; i < w.length; i++) if (w[i] === ch) mark[i] = true;
+    });
+    var s = '', open = false;
+    for (j = 0; j < w.length; j++) {
+      if (mark[j] && !open) { s += '<mark>'; open = true; }
+      if (!mark[j] && open) { s += '</mark>'; open = false; }
+      s += esc(dec(w[j]));
+    }
+    if (open) s += '</mark>';
+    return s;
+  }
+
+  function renderMore() {
+    var end = Math.min(shown + PAGE, matches.length);
+    var frag = document.createDocumentFragment();
+    for (var i = shown; i < end; i++) {
+      var li = document.createElement('li');
+      li.innerHTML = highlight(matches[i]);
+      frag.appendChild(li);
+    }
+    $list.appendChild(frag);
+    shown = end;
+    var left = matches.length - shown;
+    $more.hidden = left <= 0;
+    if (left > 0) $more.textContent = 'Prikaži još (' + fmt(left) + ' preostalo)';
+  }
+
+  fetch('words.csv')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (t) {
+      words = t.split('\n').slice(1).filter(Boolean);
+      $status.textContent = fmt(words.length) + ' riječi u bazi';
+      digraphOn = $dig.checked;
+      if (digraphOn) alt = words.map(function (w) { return w.replace(DIG_RE, function (m) { return DIG[m]; }); });
+      apply();
+    })
+    .catch(function () {
+      $status.textContent = 'Riječi se nisu učitale. Osvježi stranicu.';
+      $count.textContent = '';
+    });
+})();
+</script>
+</body>
+</html>
